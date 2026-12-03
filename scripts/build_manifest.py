@@ -643,7 +643,7 @@ MANIFEST = {
             "run": ["/bin/eleusis"],
             "env": {
                 "COWORLD_LLM_ENABLED": "true",
-                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
             },
             "source_url": SOURCE_URL,
         },
@@ -679,7 +679,7 @@ MANIFEST = {
             "uploading this same image with a different PLAYER_PROMPT.",
             env={
                 "COWORLD_LLM_ENABLED": "true",
-                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
             },
         ),
         player(
