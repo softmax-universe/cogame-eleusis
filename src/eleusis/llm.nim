@@ -442,7 +442,7 @@ proc extractJsonObject*(text: string): JsonNode =
   if result.isNil or result.kind != JObject:
     raise newException(EleusisError, "the reply is not a JSON object")
 
-proc requestFor(client: LlmClient, system, user: string, slot: int):
+proc requestFor(client: LlmClient, sim: Sim, system, user: string, slot: int):
     tuple[url: string, headers: HttpHeaders, body: string] =
   var body = %*{
     "max_tokens": client.maxOutputTokens,
@@ -462,6 +462,17 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
     body["model"] = %client.model
     if client.model == "anthropic/claude-haiku-5.5":
       body["thinking"] = %*{"type": "disabled"}
+      var schema = %*{"type": "object", "additionalProperties": false,
+        "properties": {"publish": {"type": "boolean"}, "hypothesis": {"type": "string"},
+          "notes": {"type": "string"}}}
+      if sim.phase == phTest:
+        schema["required"] = %*["answers"]
+        schema["properties"]["answers"] = %*{"type": "array", "items": {"type": "string",
+          "enum": ["PASS", "FAIL"]}, "minItems": sim.config.testStrips, "maxItems": sim.config.testStrips}
+      else:
+        schema["required"] = %*["experiment"]
+        schema["properties"]["experiment"] = %*{"type": "string", "pattern": "^([RBGY]{4})?$"}
+      body["output_config"] = %*{"format": {"type": "json_schema", "schema": schema}}
     headers["anthropic-version"] = AnthropicVersion
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
@@ -631,7 +642,7 @@ proc decideAll*(
       let seat = seats[index]
       let system = systemPrompt(sim, seat, selection)
       let user = sim.userPrompt(seat, prompts[seat])
-      let request = client.requestFor(system, user, seat)
+      let request = client.requestFor(sim, system, user, seat)
       var evidence = newDecisionAttempt($sim.round & "-" & $sim.phase & "-" & $seat & "-0",
         "prompt", aoModel)
       evidence.prompt = %*[{"role": "system", "content": system},
