@@ -384,7 +384,8 @@ proc userPrompt*(sim: Sim, seat: int, prompt: string): string =
       "publish decides the result you are holding (if any); hypothesis is " &
       "PUBLIC and at most " & $MaxHypothesisLen &
       " characters; notes are private and at most " & $MaxNotesLen &
-      " characters.")
+      " characters. Count the answers in order and stop after strip " & $sim.config.testStrips &
+      ". Each listed strip receives one prediction.")
   else:
     result.add("Reply with ONLY {\"experiment\": \"RBGY\", " &
       "\"publish\": true, \"hypothesis\": \"…\", \"notes\": \"…\"} — " &
